@@ -1,10 +1,15 @@
 import streamlit as st
 import joblib
 import pandas as pd
-import zipfile
+import gdown
+import joblib
 
-with zipfile.ZipFile("loan_model.zip", "r") as zip_ref:
-    zip_ref.extractall()
+url = "https://drive.google.com/file/d/1m4u9FtfxvJECUUGvP8RFssa1gLTb4sXT/view?usp=drive_link"
+output = "loan_model.pkl"
+
+gdown.download(url, output, quiet=False)
+
+model = joblib.load(output)
 
 model = joblib.load("loan_model.pkl")
 
