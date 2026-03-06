@@ -1,6 +1,10 @@
 import streamlit as st
 import joblib
 import pandas as pd
+import zipfile
+
+with zipfile.ZipFile("loan_model.zip", "r") as zip_ref:
+    zip_ref.extractall()
 
 model = joblib.load("loan_model.pkl")
 
