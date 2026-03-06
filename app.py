@@ -1,18 +1,16 @@
 import streamlit as st
 import joblib
 import pandas as pd
-import gdown
-import joblib
+import zipfile
 
-url = "https://drive.google.com/file/d/1m4u9FtfxvJECUUGvP8RFssa1gLTb4sXT/view?usp=drive_link"
-output = "loan_model.pkl"
+# Extract the model
+with zipfile.ZipFile("loan_model.zip", "r") as zip_ref:
+    zip_ref.extractall()
 
-gdown.download(url, output, quiet=False)
+# Load the model safely
+model = joblib.load("loan_model.pkl", mmap_mode=None)
 
-model = joblib.load(output)
-
-model = joblib.load("loan_model.pkl")
-
+# Streamlit UI
 st.title("AI Loan Approval System")
 
 age = st.number_input("Age", 18, 100)
@@ -21,20 +19,20 @@ credit_score = st.number_input("Credit Score", 300, 850)
 loan_amount = st.number_input("Loan Amount")
 
 if st.button("Check Loan Eligibility"):
-
     data = pd.DataFrame({
-        "person_age":[age],
-        "person_income":[income],
-        "credit_score":[credit_score],
-        "loan_amnt":[loan_amount]
+        "person_age": [age],
+        "person_income": [income],
+        "credit_score": [credit_score],
+        "loan_amnt": [loan_amount]
     })
 
+    # Make prediction
     pd_score = model.predict_proba(data)[0][1]
 
     st.subheader("Model Result")
+    st.write("Probability of Default:", round(pd_score*100, 2), "%")
 
-    st.write("Probability of Default:", round(pd_score,3))
-
+    # Decision logic
     if pd_score < 0.1:
         st.success("Loan Approved")
     elif pd_score < 0.25:
